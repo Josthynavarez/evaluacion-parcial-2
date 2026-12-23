@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Libreria</title>
+</head>
+<body>
+    <h1>Gestion de Libreria</h1>
+
+    <h2>Nuevo Autor y Perfil (1:1)</h2>
+    <form th:action="@{/autores}" method="post">
+        <input type="text" name="nombre" placeholder="Nombre del autor" required>
+        <input type="text" name="nacionalidad" placeholder="Nacionalidad" required>
+        <input type="text" name="sitioWeb" placeholder="Sitio web">
+        <input type="text" name="biografia" placeholder="Biografia">
+        <button type="submit">Guardar Autor</button>
+    </form>
+
+    <div th:if="${autorEditar != null}">
+        <h3>Editar Autor</h3>
+        <form th:action="@{/autores/actualizar/{id}(id=${autorEditar.id})}" method="post">
+            <input type="text" name="nombre" th:value="${autorEditar.nombre}" required>
+            <input type="text" name="nacionalidad" th:value="${autorEditar.perfil != null ? autorEditar.perfil.nacionalidad : ''}" required>
+            <input type="text" name="sitioWeb" th:value="${autorEditar.perfil != null ? autorEditar.perfil.sitioWeb : ''}">
+            <input type="text" name="biografia" th:value="${autorEditar.perfil != null ? autorEditar.perfil.biografia : ''}">
+            <button type="submit">Actualizar Autor</button>
+            <a th:href="@{/}">Cancelar</a>
+        </form>
+    </div>
+
+    <h2>Nueva Categoria</h2>
+    <form th:action="@{/categorias}" method="post">
+        <input type="text" name="nombre" placeholder="Nombre categoria" required>
+        <button type="submit">Guardar Categoria</button>
+    </form>
+
+    <div th:if="${categoriaEditar != null}">
+        <h3>Editar Categoria</h3>
+        <form th:action="@{/categorias/actualizar/{id}(id=${categoriaEditar.id})}" method="post">
+            <input type="text" name="nombre" th:value="${categoriaEditar.nombre}" required>
+            <button type="submit">Actualizar Categoria</button>
+            <a th:href="@{/}">Cancelar</a>
+        </form>
+    </div>
+
+    <h2>Nuevo Libro (1:N con Autor, N:M con Categorias)</h2>
+    <form th:action="@{/libros}" method="post">
+        <input type="text" name="titulo" placeholder="Titulo" required>
+        <input type="number" name="anioPublicacion" placeholder="Ano">
+        <select name="autorId" required>
+            <option th:each="a : ${autores}" th:value="${a.id}" th:text="${a.nombre}"></option>
+        </select>
+        <select name="categoriaIds" multiple size="3">
+            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+        </select>
+        <button type="submit">Guardar Libro</button>
+    </form>
+
+    <div th:if="${libroEditar != null}">
+        <h3>Editar Libro</h3>
+        <form th:action="@{/libros/actualizar/{id}(id=${libroEditar.id})}" method="post">
+            <input type="text" name="titulo" th:value="${libroEditar.titulo}" required>
+            <input type="number" name="anioPublicacion" th:value="${libroEditar.anioPublicacion}">
+            <select name="autorId" required>
+                <option th:each="a : ${autores}" th:value="${a.id}" th:text="${a.nombre}"
+                        th:selected="${libroEditar.autor != null && libroEditar.autor.id == a.id}"></option>
+            </select>
+            <select name="categoriaIds" multiple size="3">
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                        th:selected="${libroEditar.categorias.contains(c)}"></option>
+            </select>
+            <button type="submit">Actualizar Libro</button>
+            <a th:href="@{/}">Cancelar</a>
+        </form>
+    </div>
+
+    <h2>Autores</h2>
+    <table border="1">
+        <tr><th>ID</th><th>Nombre</th><th>Nacionalidad</th><th>Accion</th></tr>
+        <tr th:each="a : ${autores}">
+            <td th:text="${a.id}"></td>
+            <td th:text="${a.nombre}"></td>
+            <td th:text="${a.perfil != null ? a.perfil.nacionalidad : '-'}"></td>
+            <td>
+                <a th:href="@{/autores/editar/{id}(id=${a.id})}">Editar</a> |
+                <a th:href="@{/autores/eliminar/{id}(id=${a.id})}">Eliminar</a>
+            </td>
+        </tr>
+    </table>
+
+    <h2>Categorias</h2>
+    <table border="1">
+        <tr><th>ID</th><th>Nombre</th><th>Accion</th></tr>
+        <tr th:each="c : ${categorias}">
+            <td th:text="${c.id}"></td>
+            <td th:text="${c.nombre}"></td>
+            <td>
+                <a th:href="@{/categorias/editar/{id}(id=${c.id})}">Editar</a> |
+                <a th:href="@{/categorias/eliminar/{id}(id=${c.id})}">Eliminar</a>
+            </td>
+        </tr>
+    </table>
+
+    <h2>Libros</h2>
+    <table border="1">
+        <tr><th>ID</th><th>Titulo</th><th>Autor</th><th>Categorias</th><th>Accion</th></tr>
+        <tr th:each="l : ${libros}">
+            <td th:text="${l.id}"></td>
+            <td th:text="${l.titulo}"></td>
+            <td th:text="${l.autor != null ? l.autor.nombre : '-'}"></td>
+            <td>
+                <span th:each="cat, st : ${l.categorias}" th:text="${cat.nombre} + (${!st.last} ? ', ' : '')"></span>
+            </td>
+            <td>
+                <a th:href="@{/libros/editar/{id}(id=${l.id})}">Editar</a> |
+                <a th:href="@{/libros/eliminar/{id}(id=${l.id})}">Eliminar</a>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
